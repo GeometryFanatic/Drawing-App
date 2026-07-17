@@ -1,0 +1,78 @@
+import tkinter as tk
+from tkinter import colorchooser
+
+class DrawingApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Python Paint Application")
+        self.root.geometry("800x600")
+
+        # Initial variables
+        self.pen_color = "black"
+        self.brush_size = 5
+        self.last_x, self.last_y = None, None
+
+        # Create Top Control Panel
+        self.controls = tk.Frame(self.root, bg="lightgray", padx=10, pady=5)
+        self.controls.pack(fill="x", side="top")
+
+        # Color Picker Button
+        self.color_btn = tk.Button(self.controls, text="Select Color", command=self.choose_color)
+        self.color_btn.pack(side="left", padx=5)
+
+        # Brush Size Slider
+        self.size_label = tk.Label(self.controls, text="Size:", bg="lightgray")
+        self.size_label.pack(side="left", padx=5)
+        self.size_slider = tk.Scale(self.controls, from_=1, to=20, orient="horizontal", command=self.change_size)
+        self.size_slider.set(self.brush_size)
+        self.size_slider.pack(side="left", padx=5)
+
+        # Clear Button
+        self.clear_btn = tk.Button(self.controls, text="Clear Canvas", command=self.clear_canvas)
+        self.clear_btn.pack(side="right", padx=5)
+
+        # Eraser Button
+        self.eraser_btn = tk.Button(self.controls, text="Eraser", command=self.use_eraser)
+        self.eraser_btn.pack(side="left", padx=5)
+
+        # Create Drawing Canvas
+        self.canvas = tk.Canvas(self.root, bg="white")
+        self.canvas.pack(fill="both", expand=True)
+
+        # Bind Mouse Events
+        self.canvas.bind("<B1-Motion>", self.draw)
+        self.canvas.bind("<ButtonRelease-1>", self.reset_coords)
+
+    def draw(self, event):
+        # Draw smooth lines by connecting the previous point to the current point
+        if self.last_x and self.last_y:
+            self.canvas.create_line(
+                self.last_x, self.last_y, event.x, event.y,
+                width=self.brush_size, fill=self.pen_color,
+                capstyle=tk.ROUND, smooth=tk.TRUE
+            )
+        self.last_x = event.x
+        self.last_y = event.y
+
+    def reset_coords(self, event):
+        # Prevent lines from connecting from where the user last stopped drawing
+        self.last_x, self.last_y = None, None
+
+    def choose_color(self):
+        color = colorchooser.askcolor(color=self.pen_color)[1]
+        if color:
+            self.pen_color = color
+
+    def change_size(self, size):
+        self.brush_size = int(size)
+
+    def use_eraser(self):
+        self.pen_color = "white"
+
+    def clear_canvas(self):
+        self.canvas.delete("all")
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = DrawingApp(root)
+    root.mainloop()
